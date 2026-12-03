@@ -30,3 +30,7 @@ def next_send(run_date: str) -> str:
 
 def check_subject(issue_text: str) -> list[str]:
     return []
+
+
+def check_issue(issue_text: str) -> list[str]:
+    return []

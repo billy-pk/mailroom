@@ -1,4 +1,13 @@
-from mailroom import check_subject, count_group, count_since, count_total, next_send
+from pathlib import Path
+
+from mailroom import (
+    check_issue,
+    check_subject,
+    count_group,
+    count_since,
+    count_total,
+    next_send,
+)
 
 
 def test_counts_all_subscribers():
@@ -51,3 +60,38 @@ def test_subject_of_only_spaces_is_empty():
 
 def test_no_subject_line_is_missing():
     assert check_subject("Preview: Your monthly tea box.\n") == ["missing"]
+
+
+SUBJECT = "Subject: The Steep Club opens Monday\n"
+PREVIEW = "Preview: Your monthly tea box.\n"
+GREETING = "\nHi {{first_name}},\n"
+LINK = "\n[Join The Steep Club](https://kettlebird.example/steep-club)\n"
+SIGN_OFF = "\nSteep well,\nThe Kettlebird Tea team\n"
+FOOTER = "\nYou're getting this because you joined the waitlist.\nUnsubscribe: {{unsubscribe_url}}\n"
+
+
+def test_issue_01_has_no_problems():
+    text = Path("issues/issue-01.md").read_text(encoding="utf-8")
+    assert check_issue(text) == []
+
+
+def test_preview_of_91_characters_is_one_problem():
+    preview = "Preview: Your monthly tea box, chosen by our blenders. Founding members get the first box free today\n"
+    text = SUBJECT + preview + GREETING + LINK + SIGN_OFF + FOOTER
+    assert len(check_issue(text)) == 1
+
+
+def test_no_first_name_in_body_is_one_problem():
+    text = SUBJECT + PREVIEW + "\nHi there,\n" + LINK + SIGN_OFF + FOOTER
+    assert len(check_issue(text)) == 1
+
+
+def test_two_links_with_one_http_is_one_problem():
+    second_link = "\n[See the teas](http://kettlebird.example/teas)\n"
+    text = SUBJECT + PREVIEW + GREETING + LINK + second_link + SIGN_OFF + FOOTER
+    assert len(check_issue(text)) == 1
+
+
+def test_no_footer_and_no_greeting_is_two_problems():
+    text = SUBJECT + PREVIEW + LINK + SIGN_OFF
+    assert len(check_issue(text)) == 2
