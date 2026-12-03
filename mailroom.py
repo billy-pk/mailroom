@@ -26,3 +26,7 @@ def count_since(run_date: str, days: int) -> int:
 
 def next_send(run_date: str) -> str:
     return ""
+
+
+def check_subject(issue_text: str) -> list[str]:
+    return []
